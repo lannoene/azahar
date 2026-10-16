@@ -61,6 +61,7 @@ using MacAddress = std::array<u8, 6>;
 
 const std::size_t ApplicationDataSize = 0xC8;
 const u8 DefaultNetworkChannel = 11;
+const u32 PacketMaxPayloadSize = 0x5C6;
 
 // Number of milliseconds in a TU.
 const double MillisecondsPerTU = 1.024;

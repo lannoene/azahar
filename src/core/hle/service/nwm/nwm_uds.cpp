@@ -1224,10 +1224,9 @@ ResultStatus NWM_UDS::SendToHLE(u32 dest_node_id, u8 data_channel, u32 data_size
         return ResultStatus::SendError_BadMacAddress;
     }
 
-    constexpr std::size_t MaxSize = 0x5C6;
-    if (data_size > MaxSize) {
+    if (data_size > PacketMaxPayloadSize) {
         LOG_ERROR(Service_NWM, "Data size was greater than the max packet size {} > {}", data_size,
-                  MaxSize);
+                  PacketMaxPayloadSize);
         return ResultStatus::SendError_PacketSizeTooLarge;
     }
     // TODO(B3N30): Increment the sequence number after each sent packet.
@@ -1298,8 +1297,7 @@ Common::Expected<int, ResultStatus> NWM_UDS::PullPacketHLE(u32 bind_node_id, u32
                                                            u32 max_out_buff_size_aligned,
                                                            std::vector<u8>& output_buffer,
                                                            void* secure_data_out) {
-    // This size is hard coded into the uds module. We don't know the meaning yet.
-    u32 buff_size = std::min<u32>(max_out_buff_size_aligned, 0x172) << 2;
+    u32 buff_size = std::min<u32>(max_out_buff_size_aligned << 2, PacketMaxPayloadSize);
 
     std::scoped_lock lock(connection_status_mutex);
     if (connection_status.status != NetworkStatus::ConnectedAsHost &&
