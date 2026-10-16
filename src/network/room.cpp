@@ -663,7 +663,7 @@ void Room::RoomImpl::SendJoinSuccess(std::shared_ptr<BasePeer> client, MacAddres
     packet << static_cast<u8>(IdJoinSuccess);
     packet << mac_address;
 
-    client->SendPacket(packet, PC_SEND_FLAG_RELIABLE);
+    client->SendPacket(packet, PC_SEND_FLAG_RELIABLE | PC_SEND_FLAG_SEQUENCED);
 }
 
 void Room::RoomImpl::SendJoinSuccessAsMod(std::shared_ptr<BasePeer> client, MacAddress mac_address) {
@@ -671,7 +671,7 @@ void Room::RoomImpl::SendJoinSuccessAsMod(std::shared_ptr<BasePeer> client, MacA
     packet << static_cast<u8>(IdJoinSuccessAsMod);
     packet << mac_address;
 
-    client->SendPacket(packet, PC_SEND_FLAG_RELIABLE);
+    client->SendPacket(packet, PC_SEND_FLAG_RELIABLE | PC_SEND_FLAG_SEQUENCED);
 }
 
 void Room::RoomImpl::SendUserKicked(std::shared_ptr<BasePeer> client) {
@@ -789,7 +789,7 @@ void Room::RoomImpl::BroadcastRoomInformation() {
         }
     }
 
-    server->BroadcastPacket(packet, PC_SEND_FLAG_RELIABLE, nullptr);
+    server->BroadcastPacket(packet, PC_SEND_FLAG_RELIABLE | PC_SEND_FLAG_SEQUENCED, nullptr);
 }
 
 MacAddress Room::RoomImpl::GenerateMacAddress() {
