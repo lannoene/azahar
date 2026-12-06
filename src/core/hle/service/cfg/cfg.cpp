@@ -1240,6 +1240,37 @@ bool Module::IsSystemSetupNeeded() {
     return (block & 0xFFFF) == 0;
 }
 
+ACWifiSlotConfig Module::GetACWifiSlotConfig(u8 wifi_slot_num) {
+    std::array<u32, 3> id_map = {
+        WifiConfigurationSlot0BlockID,
+        WifiConfigurationSlot1BlockID,
+        WifiConfigurationSlot2BlockID
+    };
+    ACWifiSlotConfig slot_config;
+    GetConfigBlock(id_map[wifi_slot_num], sizeof(slot_config), AccessFlag::System, &slot_config);
+    return slot_config;
+}
+
+bool Module::GetIsProxyEnabled(u8 wifi_slot_num) {
+    return bool(GetACWifiSlotConfig(wifi_slot_num).proxy_enabled);
+}
+
+std::string Module::GetProxyAddress(u8 wifi_slot_num) {
+    std::string out;
+    auto proxy_address_raw = GetACWifiSlotConfig(wifi_slot_num).proxy_address;
+    for (auto c : proxy_address_raw) {
+        if (c == '\0') {
+            break;
+        }
+        out.push_back(c);
+    }
+    return out;
+}
+
+u16 Module::GetProxyPort(u8 wifi_slot_num) {
+    return GetACWifiSlotConfig(wifi_slot_num).proxy_port;
+}
+
 std::shared_ptr<Module> GetModule(Core::System& system) {
     if (system.IsPoweredOn()) {
         auto cfg = system.ServiceManager().GetService<Module::Interface>("cfg:u");

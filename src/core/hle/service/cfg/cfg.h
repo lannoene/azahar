@@ -169,6 +169,39 @@ struct New3dsBacklightControls {
 static_assert(sizeof(New3dsBacklightControls) == 8,
               "New3dsBacklightControls must be exactly 8 bytes");
 
+enum ACWifiSecurityType : u8 {
+    None = 0,
+    WEP = 1,
+    WPA_PSK_TKIP = 4,
+    WPA_PSK_AES = 6,
+    WPA2_PSK_AES = 7,
+};
+
+struct ACWifiSlotConfig {
+    std::array<u8, 8> unk1;
+    std::array<char, 0x20> ssid;
+    u8 ssid_length; // length of ssid, although the max is 32
+    ACWifiSecurityType security;
+    INSERT_PADDING_BYTES(2);
+    std::array<char, 0x40> passcode; // raw pascode entered
+    std::array<char, 0x40> passcode_aug; // possibly augmented form of passcode, depending on what security protocol is chosen
+    std::array<u8, 0x298> unk2;
+    std::array<u8, 4> ip_address;
+    std::array<u8, 4> gateway;
+    std::array<u8, 4> subnet_mask;
+    std::array<u8, 4> primary_dns;
+    std::array<u8, 4> secondary_dns;
+    std::array<u8, 0x10> unk3;
+    u16 proxy_enabled;
+    u16 proxy_port;
+    std::array<char, 0x2F> proxy_address;
+    std::array<u8, 0x77> unk4;
+    u16 mtu_value;
+    std::array<u8, 0x7EC> unk5;
+};
+
+static_assert(sizeof(ACWifiSlotConfig) == 0xC00, "ACWifiSlotConfig must be exactly 0xC00 bytes");
+
 /// Access control flags for config blocks
 enum class AccessFlag : u16 {
     UserRead = 1 << 1,    ///< Readable by user applications (cfg:u)
@@ -634,9 +667,15 @@ public:
      */
     void SaveMacAddress();
 
+    bool GetIsProxyEnabled(u8 wifi_slot_num);
+
+    std::string GetProxyAddress(u8 wifi_slot_num);
+
+    u16 GetProxyPort(u8 wifi_slot_num);
 private:
     void UpdatePreferredRegionCode();
     SystemLanguage GetRawSystemLanguage();
+    ACWifiSlotConfig GetACWifiSlotConfig(u8 wifi_slot_num);
 
     Core::System& system;
 

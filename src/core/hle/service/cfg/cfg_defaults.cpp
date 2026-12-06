@@ -61,7 +61,7 @@ constexpr u32_le DEFAULT_CLOCK_SEQUENCE = 0;
 constexpr const char DEFAULT_SERVER_TYPE[4] = {'L', '1', '\0', '\0'};
 constexpr u32_le DEFAULT_0x00160000_DATA = 0;
 constexpr u32_le DEFAULT_MIIVERSE_ACCESS_KEY = 0;
-constexpr std::array<u8, 3072> DEFAULT_WIFI_CONFIGURATION = {};
+constexpr std::array<u8, 0xC00> DEFAULT_WIFI_CONFIGURATION = {};
 
 static const std::unordered_map<ConfigBlockID, ConfigBlockDefaults> DEFAULT_CONFIG_BLOCKS = {
     {UserTimeOffsetBlockID,
