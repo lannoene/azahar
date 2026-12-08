@@ -19,6 +19,7 @@
 #include "core/hle/service/ac/ac_i.h"
 #include "core/hle/service/ac/ac_u.h"
 #include "core/hle/service/soc/soc_u.h"
+#include "core/hle/service/cfg/cfg.h"
 #include "core/memory.h"
 
 SERIALIZE_EXPORT_IMPL(Service::AC::Module)
@@ -122,9 +123,21 @@ void Module::Interface::GetStatus(Kernel::HLERequestContext& ctx) {
 void Module::Interface::GetWifiStatus(Kernel::HLERequestContext& ctx) {
     IPC::RequestParser rp(ctx);
 
+    WifiStatus status = WifiStatus::STATUS_DISCONNECTED;
+    if (ac->ac_connected) {
+        switch (ac->ac_connected_slot_num) {
+        case 0:
+            status = WifiStatus::STATUS_CONNECTED_SLOT1;
+        case 1:
+            status = WifiStatus::STATUS_CONNECTED_SLOT2;
+        case 2:
+            status = WifiStatus::STATUS_CONNECTED_SLOT3;
+        }
+    }
+
     IPC::RequestBuilder rb = rp.MakeBuilder(2, 0);
     rb.Push(ResultSuccess);
-    rb.Push<u32>(static_cast<u32>(WifiStatus::STATUS_CONNECTED_SLOT1));
+    rb.Push<u32>(static_cast<u32>(status));
 }
 
 void Module::Interface::GetInfraPriority(Kernel::HLERequestContext& ctx) {
@@ -186,11 +199,11 @@ void Module::Interface::RegisterDisconnectEvent(Kernel::HLERequestContext& ctx) 
 
 void Module::Interface::GetConnectingProxyEnable(Kernel::HLERequestContext& ctx) {
     IPC::RequestParser rp(ctx);
-    constexpr bool proxy_enabled = false;
+    auto cfg = Service::CFG::GetModule(ac->system);
 
     IPC::RequestBuilder rb = rp.MakeBuilder(2, 0);
     rb.Push(ResultSuccess);
-    rb.Push(proxy_enabled);
+    rb.Push(ac->ac_connected && cfg->GetIsProxyEnabled(ac->ac_connected_slot_num));
 
     LOG_WARNING(Service_AC, "(STUBBED) called");
 }

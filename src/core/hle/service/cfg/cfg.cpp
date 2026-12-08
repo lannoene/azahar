@@ -1251,6 +1251,15 @@ ACWifiSlotConfig Module::GetACWifiSlotConfig(u8 wifi_slot_num) {
     return slot_config;
 }
 
+Result Module::SetACWifiSlotConfig(u8 wifi_slot_num, ACWifiSlotConfig slot_config) {
+    std::array<u32, 3> id_map = {
+        WifiConfigurationSlot0BlockID,
+        WifiConfigurationSlot1BlockID,
+        WifiConfigurationSlot2BlockID
+    };
+    return SetConfigBlock(id_map[wifi_slot_num], sizeof(slot_config), AccessFlag::System, &slot_config);
+}
+
 bool Module::GetIsProxyEnabled(u8 wifi_slot_num) {
     return bool(GetACWifiSlotConfig(wifi_slot_num).proxy_enabled);
 }
@@ -1270,6 +1279,28 @@ std::string Module::GetProxyAddress(u8 wifi_slot_num) {
 u16 Module::GetProxyPort(u8 wifi_slot_num) {
     return GetACWifiSlotConfig(wifi_slot_num).proxy_port;
 }
+
+Result Module::SetIsProxyEnabled(u8 wifi_slot_num, bool enable) {
+    auto slot_cfg = GetACWifiSlotConfig(wifi_slot_num);
+    slot_cfg.proxy_enabled = enable;
+    SetACWifiSlotConfig(wifi_slot_num, slot_cfg);
+}
+
+Result Module::SetProxyPort(u8 wifi_slot_num, u16 port) {
+    auto slot_cfg = GetACWifiSlotConfig(wifi_slot_num);
+    slot_cfg.proxy_port = port;
+    SetACWifiSlotConfig(wifi_slot_num, slot_cfg);
+}
+
+Result Module::SetProxyAddress(u8 wifi_slot_num, std::string proxy_address) {
+    auto slot_cfg = GetACWifiSlotConfig(wifi_slot_num);
+    if (proxy_address.size() > slot_cfg.proxy_address.size()) {
+        return ResultUnknown; // TODO(ron): find the right error code
+    }
+    std::copy(proxy_address.begin(), proxy_address.end(), slot_cfg.proxy_address.begin());
+    SetACWifiSlotConfig(wifi_slot_num, slot_cfg);
+}
+
 
 std::shared_ptr<Module> GetModule(Core::System& system) {
     if (system.IsPoweredOn()) {

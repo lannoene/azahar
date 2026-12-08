@@ -672,10 +672,18 @@ public:
     std::string GetProxyAddress(u8 wifi_slot_num);
 
     u16 GetProxyPort(u8 wifi_slot_num);
+
+    Result SetIsProxyEnabled(u8 wifi_slot_num, bool enable);
+
+    Result SetProxyPort(u8 wifi_slot_num, u16 port);
+
+    Result SetProxyAddress(u8 wifi_slot_num, std::string proxy_address);
+
 private:
     void UpdatePreferredRegionCode();
     SystemLanguage GetRawSystemLanguage();
     ACWifiSlotConfig GetACWifiSlotConfig(u8 wifi_slot_num);
+    Result SetACWifiSlotConfig(u8 wifi_slot_num, ACWifiSlotConfig slot_cfg);
 
     Core::System& system;
 

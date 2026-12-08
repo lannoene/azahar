@@ -20,6 +20,7 @@
 #include "core/hle/kernel/process.h"
 #include "core/hle/service/plgldr/plgldr.h"
 #include "core/memory.h"
+#include "core/hw/wifi/wifi_card.h"
 #include "video_core/gpu.h"
 #include "video_core/renderer_base.h"
 
@@ -473,6 +474,10 @@ T MemorySystem::Read(const std::shared_ptr<PageTable>& page_table, const VAddr v
                                               0x1EC00000);
         }
     }
+    if (vaddr >= WIFI_REG_PADDR && vaddr <= WIFI_REG_PADDR_END) {
+        ASSERT(sizeof(T) == 2);
+        return impl->system.WifiCard().Read16(vaddr - 0x1EC22000);
+    }
 
     PageType type = page_table->attributes[vaddr >> CITRA_PAGE_BITS];
     switch (type) {
@@ -522,6 +527,11 @@ void MemorySystem::Write(const std::shared_ptr<PageTable>& page_table, const VAd
                                         static_cast<u32>(data));
             return;
         }
+    }
+    if (vaddr >= WIFI_REG_PADDR && vaddr <= WIFI_REG_PADDR_END) {
+        ASSERT(sizeof(T) == 2);
+        impl->system.WifiCard().Write16(vaddr - 0x1EC22000, data);
+        return;
     }
 
     PageType type = page_table->attributes[vaddr >> CITRA_PAGE_BITS];

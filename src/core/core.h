@@ -62,6 +62,8 @@ class CustomTexManager;
 class GPU;
 } // namespace VideoCore
 
+class Wifi_Card;
+
 namespace Pica {
 class DebugContext;
 }
@@ -231,6 +233,8 @@ public:
     }
 
     [[nodiscard]] VideoCore::GPU& GPU();
+
+    Wifi_Card& WifiCard();
 
     /**
      * Gets a reference to the service manager.
@@ -416,6 +420,8 @@ private:
     bool reschedule_pending{};
 
     std::unique_ptr<VideoCore::GPU> gpu;
+
+    std::unique_ptr<Wifi_Card> lle_wifi;
 
     /// Service manager
     std::unique_ptr<Service::SM::ServiceManager> service_manager;

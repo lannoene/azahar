@@ -10,6 +10,7 @@
 #include "core/hle/service/boss/boss.h"
 #include "core/hle/service/boss/boss_p.h"
 #include "core/hle/service/boss/boss_u.h"
+#include "core/hle/service/boss/boss_m.h"
 
 SERVICE_CONSTRUCT_IMPL(Service::BOSS::Module)
 SERIALIZE_EXPORT_IMPL(Service::BOSS::Module)
@@ -1060,6 +1061,7 @@ void InstallInterfaces(Core::System& system) {
     auto boss = std::make_shared<Module>(system);
     std::make_shared<BOSS_P>(boss)->InstallAsService(service_manager);
     std::make_shared<BOSS_U>(boss)->InstallAsService(service_manager);
+    std::make_shared<BOSS_M>(boss)->InstallAsService(service_manager);
 }
 
 } // namespace Service::BOSS

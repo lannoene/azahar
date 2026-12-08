@@ -44,6 +44,7 @@
 #include "core/hle/service/service.h"
 #include "core/hle/service/sm/sm.h"
 #include "core/hw/aes/key.h"
+#include "core/hw/wifi/wifi_card.h"
 #include "core/loader/loader.h"
 #include "core/movie.h"
 #ifdef ENABLE_SCRIPTING
@@ -590,6 +591,8 @@ System::ResultStatus System::Init(Frontend::EmuWindow& emu_window,
         plg_ldr->SetAllowGameChangeState(Settings::values.allow_plugin_loader.GetValue());
     }
 
+    lle_wifi = std::make_unique<Wifi_Card>(*this);
+
     LOG_DEBUG(Core, "Initialized OK");
 
     is_powered_on = true;
@@ -599,6 +602,10 @@ System::ResultStatus System::Init(Frontend::EmuWindow& emu_window,
 
 VideoCore::GPU& System::GPU() {
     return *gpu;
+}
+
+Wifi_Card& System::WifiCard() {
+    return *lle_wifi;
 }
 
 Service::SM::ServiceManager& System::ServiceManager() {

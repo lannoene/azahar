@@ -246,6 +246,8 @@ add_library(citra_core STATIC
     hle/service/apt/errors.h
     hle/service/boss/boss.cpp
     hle/service/boss/boss.h
+    hle/service/boss/boss_m.cpp
+    hle/service/boss/boss_m.h
     hle/service/boss/boss_p.cpp
     hle/service/boss/boss_p.h
     hle/service/boss/boss_u.cpp
@@ -350,6 +352,8 @@ add_library(citra_core STATIC
     hle/service/ldr_ro/ldr_ro.h
     hle/service/mcu/mcu_hwc.cpp
     hle/service/mcu/mcu_hwc.h
+    hle/service/mcu/mcu_nwm.cpp
+    hle/service/mcu/mcu_nwm.h
     hle/service/mcu/mcu.cpp
     hle/service/mcu/mcu.h
     hle/service/mic/mic_u.cpp
@@ -473,6 +477,8 @@ add_library(citra_core STATIC
     hw/unique_data.h
     hw/y2r.cpp
     hw/y2r.h
+    hw/wifi/wifi_card.cpp
+    hw/wifi/wifi_card.h
     loader/3dsx.cpp
     loader/3dsx.h
     loader/artic.cpp

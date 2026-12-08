@@ -8,6 +8,7 @@
 #include "core/hle/service/nwm/uds_beacon.h"
 #include "core/hle/ipc_helpers.h"
 #include "core/hle/kernel/event.h"
+#include <fstream>
 
 SERIALIZE_EXPORT_IMPL(Service::NWM::NWM_INF)
 
@@ -28,9 +29,27 @@ std::list<Network::WifiPacket> NWM_INF::GetReceivedBeacons(const MacAddress& sen
         }
         return filtered_list;
     }
-    received_beacons = {
-
+    Network::WifiPacket my_beacon;
+    unsigned char rawData[110] = {
+        0x80, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x01,
+        0xE3, 0x41, 0xBD, 0x6E, 0x00, 0x01, 0xE3, 0x41, 0xBD, 0x6E, 0x10, 0xF0,
+        0x84, 0x21, 0x1A, 0x69, 0x02, 0x00, 0x00, 0x00, 0x64, 0x00, 0x11, 0x04,
+        0x00, 0x09, 0x6D, 0x61, 0x72, 0x74, 0x69, 0x6E, 0x65, 0x74, 0x33, 0x01,
+        0x08, 0x82, 0x84, 0x8B, 0x96, 0x24, 0x30, 0x48, 0x6C, 0x03, 0x01, 0x0B,
+        0x05, 0x04, 0x00, 0x01, 0x00, 0x00, 0x2A, 0x01, 0x04, 0x2F, 0x01, 0x04,
+        0x32, 0x04, 0x0C, 0x12, 0x18, 0x60, 0xDD, 0x06, 0x00, 0x10, 0x18, 0x01,
+        0x01, 0x00, 0xDD, 0x16, 0x00, 0x50, 0xF2, 0x01, 0x01, 0x00, 0x00, 0x50,
+        0xF2, 0x02, 0x01, 0x00, 0x00, 0x50, 0xF2, 0x02, 0x01, 0x00, 0x00, 0x50,
+        0xF2, 0x02
     };
+    my_beacon.type = Network::WifiPacket::PacketType::Beacon;
+    my_beacon.data.resize(sizeof(rawData));
+    memcpy(my_beacon.data.data(), rawData, my_beacon.data.size());
+    my_beacon.transmitter_address = {0x0, 0x1, 0xe3, 0x41, 0xbd, 0x6e};
+    my_beacon.destination_address = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
+    my_beacon.channel = 11;
+    received_beacons.push_back(my_beacon);
+    LOG_INFO(Service_NWM, "Returning 1 beacon");
     return std::move(received_beacons);
 }
 
@@ -55,8 +74,8 @@ void NWM_INF::UnkScanForBeacons(Kernel::HLERequestContext& ctx) {
     LOG_DEBUG(Service_NWM, "called");
     IPC::RequestParser rp(ctx);
     
-    u16 unk1 = 3; // can be 1 2 or 3, possibly which wifi we are connected to?
-    u16 unk2 = 1;
+    u16 unk1 = 1; // can be 1 2 or 3
+    u16 unk2 = 0x11fff; // unknown? changes?
 
     IPC::RequestBuilder rb = rp.MakeBuilder(3, 0);
     rb.Push(ResultSuccess);
@@ -65,7 +84,9 @@ void NWM_INF::UnkScanForBeacons(Kernel::HLERequestContext& ctx) {
 }
 
 struct APScanInfo {
-    std::array<u8, 0x34> unk;
+    u32 unk1;
+    std::array<u8, 6> mac_address_filter;
+    std::array<u8, 0x2a> unk;
 };
 static_assert(sizeof(APScanInfo) == 0x34);
 
@@ -91,7 +112,7 @@ void NWM_INF::RecvBeaconBroadcastData(Kernel::HLERequestContext& ctx) {
 
     std::size_t cur_buffer_size = sizeof(BeaconDataReplyHeader);
 
-    auto beacons = GetReceivedBeacons(Network::BroadcastMac);
+    auto beacons = GetReceivedBeacons(ap_scan_info.mac_address_filter);
 
     BeaconDataReplyHeader data_reply_header{};
     data_reply_header.total_entries = static_cast<u32>(beacons.size());
@@ -125,6 +146,7 @@ void NWM_INF::RecvBeaconBroadcastData(Kernel::HLERequestContext& ctx) {
 
     ctx.SleepClientThread("inf::RecvBeaconBroadcastData", UDSBeaconScanInterval, nullptr);
 
+    LOG_INFO(Service_NWM, "called out_buffer_size=0x{:08x} unk1=0x{:x}", out_buffer_size, unk1);
 //    LOG_DEBUG(Service_NWM,
 //              "called out_buffer_size=0x{:08X}, wlan_comm_id=0x{:08X}, id=0x{:08X},"
 //              "unk1=0x{:08X}, unk2=0x{:08X}, offset={}",
@@ -148,8 +170,8 @@ void NWM_INF::Unk1(Kernel::HLERequestContext& ctx) {
 NWM_INF::NWM_INF() : ServiceFramework("nwm::INF") {
     static const FunctionInfo functions[] = {
         // clang-format off
-        {0x0003, &NWM_INF::Initialize, "UnkStart"},
-        {0x0004, &NWM_INF::Finalize, "UnkFinish"},
+        {0x0003, &NWM_INF::Initialize, "Initialize"},
+        {0x0004, &NWM_INF::Finalize, "Finalize"},
         {0x0005, &NWM_INF::UnkScanForBeacons, "UnkScanForBeacons"},
         {0x0006, &NWM_INF::RecvBeaconBroadcastData, "RecvBeaconBroadcastData"},
         {0x0007, nullptr, "ConnectToEncryptedAP"},

@@ -201,7 +201,8 @@ protected:
 
     ACConfig default_config{};
 
-    bool ac_connected = false;
+    bool ac_connected = true;
+    u8 ac_connected_slot_num = 0;
 
     std::shared_ptr<Kernel::Event> close_event;
     std::shared_ptr<Kernel::Event> connect_event;

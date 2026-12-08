@@ -86,7 +86,6 @@ void SRV::EnableNotification(Kernel::HLERequestContext& ctx) {
 
     auto& n = notification_semaphore_map[s->pid];
     n.sm_notify = sm;
-        
 
     IPC::RequestBuilder rb = rp.MakeBuilder(1, 2);
     rb.Push(ResultSuccess);
@@ -239,9 +238,15 @@ void SRV::Unsubscribe(Kernel::HLERequestContext& ctx) {
     IPC::RequestParser rp(ctx);
     u32 notification_id = rp.Pop<u32>();
     
+    SRVSessionSlot *s = GetSessionData(ctx.Session());
+    ASSERT(s->pid);
+    
     auto it = notification_subscribers_map.find(notification_id);
     if (it != notification_subscribers_map.end()) {
-        //it->erase(it);
+        std::erase(it->second, s->pid);
+        if (!it->second.size()) {
+            notification_subscribers_map.erase(it); // vec doesn't have anything, release this memory back into the wild
+        }
     }
 
     IPC::RequestBuilder rb = rp.MakeBuilder(1, 0);
